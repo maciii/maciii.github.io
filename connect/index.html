@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Připojit Teslu</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 480px; margin: 48px auto; padding: 0 20px; color: #111; }
+    h1 { font-size: 22px; margin-bottom: 12px; }
+    p { color: #444; line-height: 1.5; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; margin: 12px 0; }
+    button { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #333; }
+    .err { color: #c00; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Připojení Tesly (Fleet API)</h1>
+  <p>Vlož <strong>Client ID</strong> z Tesla Developer portálu a klikni na tlačítko níže. Přesměruje tě to na přihlášení k účtu Tesla.</p>
+  <form id="f">
+    <input id="cid" type="text" placeholder="Client ID (např. a1b2c3d4-...)" autocomplete="off" required>
+    <button type="submit">Přihlásit se k Tesle</button>
+    <div id="err" class="err">Zadej prosím platné Client ID.</div>
+  </form>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const pre = params.get("client_id");
+    function go(cid) {
+      const u = new URL("https://auth.tesla.com/oauth2/v3/authorize");
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("client_id", cid);
+      u.searchParams.set("redirect_uri", "https://maciii.github.io/callback");
+      u.searchParams.set("scope", "openid offline_access user_data vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds");
+      u.searchParams.set("state", "a17c272e4a517ffea17ad13fbfc7392f");
+      u.searchParams.set("prompt_missing_scopes", "true");
+      window.location.replace(u.toString());
+    }
+    if (pre && pre.trim()) {
+      go(pre.trim());
+    }
+    document.getElementById("f").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cid = document.getElementById("cid").value.trim();
+      if (!cid) { document.getElementById("err").style.display = "block"; return; }
+      go(cid);
+    });
+  </script>
+</body>
+</html>

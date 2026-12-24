@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autorizační kód Tesly</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#222;text-align:center}
+#code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.2rem;word-break:break-all;background:#f3f3f3;border:1px solid #ccc;border-radius:8px;padding:1rem;margin:1.5rem 0;user-select:all}
+button{font-size:1.3rem;padding:1rem 2.5rem;border:0;border-radius:8px;background:#1a73e8;color:#fff;cursor:pointer}
+button:disabled{background:#aaa}
+.note{margin-top:1.5rem;color:#555}
+.err{color:#b00020}
+</style>
+</head>
+<body>
+<h1>Autorizační kód Tesly</h1>
+<div id="code">Načítám…</div>
+<button id="copy" disabled>Kopírovat kód</button>
+<p class="note" id="note">Zkopíruj kód a vlož ho zpět do chatu.</p>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var error = params.get("error");
+  var box = document.getElementById("code");
+  var btn = document.getElementById("copy");
+  var note = document.getElementById("note");
+  if (code) {
+    box.textContent = code;
+    btn.disabled = false;
+  } else {
+    box.textContent = "Kód nebyl nalezen.";
+    box.className = "err";
+    if (error) {
+      note.textContent = "Autorizace se nezdařila (" + error + "). Zkus to prosím znovu.";
+      note.className = "note err";
+    }
+  }
+  btn.addEventListener("click", function () {
+    function done() { btn.textContent = "Zkopírováno"; setTimeout(function () { btn.textContent = "Kopírovat kód"; }, 2000); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(box);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand("copy"); done(); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
